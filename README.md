@@ -1,6 +1,6 @@
-# Garland Smart Contracts
+# Xgo Smart Contracts
 
-A library of 800 ready-to-sell Solidity smart contracts by Joel Garland — 20 core contracts, 500 library contracts across 17 avenues, 30 out-of-the-box originals no one else has designed, and 250 more across 25 new avenues.
+A library of 800 Solidity smart-contract starters by Joel Garland — 20 core contracts, 500 library contracts across 17 avenues, 30 original ideas designed by Joel Garland, and 250 more across 25 new avenues.
 Self-contained Solidity 0.8.x — no external dependencies to install
 (no OpenZeppelin imports; the ERC20 / ERC721 logic is written in-file
 so each contract compiles on its own).
