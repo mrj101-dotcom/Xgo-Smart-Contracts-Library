@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Xgo Smart Contracts — 23. Plasma Challenge
 // Purpose: Challenge a fraudulent plasma exit. A challenger posts a bond
@@ -14,6 +16,7 @@ pragma solidity ^0.8.20;
 interface IPlasmaExitMinimal {
     function markChallenged(uint256 exitId) external;
     function clearChallenge(uint256 exitId) external;
+    function cancelExitByChallenge(uint256 exitId, address challenger) external;
     function getExit(uint256 exitId) external view returns (
         address requester, address token, uint256 amount, uint256 depositId,
         uint256 bond, uint256 requestedAt, uint8 status
@@ -99,12 +102,17 @@ contract XgoPlasmaChallenge {
         c.status = valid ? ChallengeStatus.Valid : ChallengeStatus.Invalid;
         uint256 bond = c.bond;
         c.bond = 0;
-        if (!valid) {
+        if (valid) {
+            // Fraud confirmed: cancel the exit and pay its bond to the challenger.
+            IPlasmaExitMinimal(exitContract).cancelExitByChallenge(c.exitId, c.challenger);
+        } else {
             IPlasmaExitMinimal(exitContract).clearChallenge(c.exitId);
+            // Exit is honest again: allow it to be challenged again later.
+            delete challengeByExit[c.exitId];
         }
         if (bond > 0) {
-            // Valid challenge: challenger keeps their bond (reward comes from
-            // the exit bond in the exit contract, handled there).
+            // Valid challenge: challenger keeps their bond (reward is the
+            // exit bond, paid by cancelExitByChallenge above).
             // Invalid challenge: bond is slashed to the exit requester.
             address payee = valid ? c.challenger : _exitRequester(c.exitId);
             (bool ok, ) = payable(payee).call{value: bond}("");

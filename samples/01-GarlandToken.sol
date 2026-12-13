@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Garland Smart Contracts — 1. Simple ERC20 Token
 // Purpose: A standard fungible token for a project, community, or store credit.

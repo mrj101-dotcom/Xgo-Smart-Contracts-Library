@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Garland Smart Contracts — 2. NFT Collection (ERC721)
 // Purpose: A capped NFT collection with public mint, per-wallet limit, and

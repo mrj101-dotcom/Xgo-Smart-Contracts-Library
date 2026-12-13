@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Xgo Smart Contracts — 22. Plasma Exit (withdrawal)
 // Purpose: Request a withdrawal (exit) from the plasma child chain back
@@ -11,9 +13,14 @@
 // touch it. No guarantee. Do not deploy to mainnet as-is.
 pragma solidity ^0.8.20;
 
+interface IPlasmaVaultMinimal {
+    function releaseExit(uint256 exitId) external;
+}
+
 contract XgoPlasmaExit {
     address public owner;
     address public challengeContract; // XgoPlasmaChallenge, set by owner
+    address public vault; // XgoPlasmaVault, set by owner (optional; when set, finalise also releases funds)
     uint256 public challengePeriod = 7 days;
     uint256 public exitBond = 0.01 ether;
     uint256 public nextExitId;
@@ -37,6 +44,7 @@ contract XgoPlasmaExit {
     event ExitChallenged(uint256 indexed exitId, address indexed challenger);
     event ExitCancelled(uint256 indexed exitId, string reason);
     event ChallengeContractSet(address indexed challengeContract);
+    event VaultSet(address indexed vault);
     event ChallengePeriodSet(uint256 challengePeriod);
     event ExitBondSet(uint256 exitBond);
 
@@ -52,6 +60,14 @@ contract XgoPlasmaExit {
         require(_challengeContract != address(0), "Zero address");
         challengeContract = _challengeContract;
         emit ChallengeContractSet(_challengeContract);
+    }
+
+    /// @notice Set the vault that releases funds on a finalised exit.
+    /// When set, finaliseExit() calls vault.releaseExit(exitId) atomically:
+    /// if the vault cannot pay, finalisation reverts and nothing is lost.
+    function setVault(address _vault) external onlyOwner {
+        vault = _vault;
+        emit VaultSet(_vault);
     }
 
     function setChallengePeriod(uint256 _period) external onlyOwner {
@@ -107,14 +123,34 @@ contract XgoPlasmaExit {
         exits[exitId].status = ExitStatus.Pending;
     }
 
+    // Called by the challenge contract when a challenge is upheld: the exit
+    // was fraudulent, so it is cancelled and the exit bond goes to the
+    // challenger as their reward. Without this the bond would be stuck.
+    function cancelExitByChallenge(uint256 exitId, address challenger) external onlyChallengeContract {
+        ExitRequest storage e = exits[exitId];
+        require(e.status == ExitStatus.Challenged, "Not challenged");
+        require(challenger != address(0), "Zero challenger");
+        e.status = ExitStatus.Cancelled;
+        uint256 bond = e.bond;
+        e.bond = 0;
+        if (bond > 0) {
+            (bool ok, ) = payable(challenger).call{value: bond}("");
+            require(ok, "Bond payout failed");
+        }
+        emit ExitCancelled(exitId, "Cancelled by valid challenge");
+    }
+
     // Finalise after the challenge period. Refunds the bond to the requester.
-    // The vault must be told separately (see XgoPlasmaVault) to release funds.
+    // If a vault is set, the vault releases the exit funds atomically first.
     function finaliseExit(uint256 exitId) external {
         ExitRequest storage e = exits[exitId];
         require(e.status == ExitStatus.Pending, "Not pending");
         require(block.timestamp >= challengePeriodEnds(exitId), "Challenge period not over");
         require(msg.sender == e.requester || msg.sender == owner, "Not requester or owner");
         e.status = ExitStatus.Finalised;
+        if (vault != address(0)) {
+            IPlasmaVaultMinimal(vault).releaseExit(exitId);
+        }
         uint256 bond = e.bond;
         e.bond = 0;
         if (bond > 0) {

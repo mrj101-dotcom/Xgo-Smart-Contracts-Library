@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Garland Smart Contracts — 3. Freelance / Marketplace Escrow
 // Purpose: Buyer locks ETH in escrow. Seller delivers work. Buyer (or an

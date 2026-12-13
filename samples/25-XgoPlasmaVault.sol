@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Xgo Smart Contracts — 25. Plasma Vault
 // Purpose: Hold deposited funds (ETH / ERC20) for a plasma system and
@@ -27,18 +29,23 @@ contract XgoPlasmaVault {
     address public owner;
     address public exitContract; // XgoPlasmaExit — only this contract can release
     address public depositContract; // XgoPlasmaDeposit — informational / funding source
+    address public massExitContract; // XgoPlasmaMassExit — only this contract can release mass-exit claims
     bool public paused;
     mapping(address => uint256) public released; // token => total released
     mapping(uint256 => bool) public exitReleased; // exitId => already paid out
+    mapping(uint256 => mapping(address => bool)) public massExitReleased; // roundId => user => paid out
 
     event FundsReceived(address indexed from, address indexed token, uint256 amount);
     event FundsReleased(uint256 indexed exitId, address indexed to, address indexed token, uint256 amount);
+    event MassExitReleased(uint256 indexed roundId, address indexed to, uint256 amount);
     event ExitContractSet(address indexed exitContract);
     event DepositContractSet(address indexed depositContract);
+    event MassExitContractSet(address indexed massExitContract);
     event Paused(bool paused);
 
     modifier onlyOwner() { require(msg.sender == owner, "Not owner"); _; }
     modifier onlyExitContract() { require(msg.sender == exitContract, "Not exit contract"); _; }
+    modifier onlyMassExitContract() { require(msg.sender == massExitContract, "Not mass exit contract"); _; }
     modifier whenNotPaused() { require(!paused, "Paused"); _; }
 
     constructor(address _exitContract, address _depositContract) {
@@ -57,6 +64,12 @@ contract XgoPlasmaVault {
         require(_depositContract != address(0), "Zero address");
         depositContract = _depositContract;
         emit DepositContractSet(_depositContract);
+    }
+
+    function setMassExitContract(address _massExitContract) external onlyOwner {
+        require(_massExitContract != address(0), "Zero address");
+        massExitContract = _massExitContract;
+        emit MassExitContractSet(_massExitContract);
     }
 
     function setPaused(bool _paused) external onlyOwner {
@@ -89,6 +102,19 @@ contract XgoPlasmaVault {
             require(ok, "Token release failed");
         }
         emit FundsReleased(exitId, requester, token, amount);
+    }
+
+    // Release an ETH mass-exit claim. Only the authorised mass-exit contract
+    // can call this, once per (roundId, user), when not paused.
+    function releaseMassExit(uint256 roundId, address user, uint256 amount) external onlyMassExitContract whenNotPaused {
+        require(user != address(0) && amount > 0, "Bad claim");
+        require(!massExitReleased[roundId][user], "Claim already released");
+        require(address(this).balance >= amount, "Insufficient ETH");
+        massExitReleased[roundId][user] = true;
+        released[address(0)] += amount;
+        (bool ok, ) = payable(user).call{value: amount}("");
+        require(ok, "ETH release failed");
+        emit MassExitReleased(roundId, user, amount);
     }
 
     // Owner can recover funds only to the deposit contract address, never

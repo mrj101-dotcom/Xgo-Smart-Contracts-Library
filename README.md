@@ -1,3 +1,5 @@
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
 # Xgo Smart Contracts
 
 A library of 800 Solidity smart-contract starters by Joel Garland — 20 core contracts, 500 library contracts across 17 avenues, 30 original ideas designed by Joel Garland, and 250 more across 25 new avenues.
@@ -146,3 +148,7 @@ Each original has a header explaining what makes it original.
 and all 30 originals. Each package folder (`packages/<ContractName>/`)
 contains the contract's `.sol` file, a one-page README, and a PRICE.txt.
 The full library index, with package links, is in `INDEX.md`.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.

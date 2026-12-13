@@ -1,3 +1,5 @@
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
 # Xgo Smart Contracts — Index
 
 **Total: 800 contracts** (20 core + 500 library + 30 originals + 250 new avenues).
@@ -942,12 +944,12 @@ Each package has its own `.sol`, README and PRICE.txt.
 - `GarlandLegal09` — `contracts/legal/GarlandLegal09.sol`
 - `GarlandLegal10` — `contracts/legal/GarlandLegal10.sol`
 
-## Plasma — 5 new contracts (14 Dec 2026)
+## Plasma — 5 new contracts (14 Dec 2026, completed same day)
 
-Original Xgo plasma-style contracts, Solidity ^0.8.20, compile-checked with solc 0.8.26. Not the public plasma-contracts fork — that fork is left alone. UNAUDITED, educational only, testnet before any real funds.
+Original Xgo plasma-style contracts, Solidity ^0.8.20, compile-checked with solc 0.8.26 — 20/20 pass across the full plasma set (15-contract suite + these 5), 0 warnings, 2,326 lines total (see `~/workspace/plasma-contracts-xgo/COMPILE-REPORT.md`). Not the public plasma-contracts fork — that fork is left alone. UNAUDITED, educational only, testnet before any real funds. Completion pass wired the flows: Exit finalise now releases Vault funds atomically, a valid challenge cancels the exit and pays its bond to the challenger, and MassExit claims pay out via the Vault.
 
 - `XgoPlasmaDeposit` — `contracts/21-XgoPlasmaDeposit.sol` — deposit ETH / ERC20 into a plasma-style root chain, deposit records and events
-- `XgoPlasmaExit` — `contracts/22-XgoPlasmaExit.sol` — exit / withdrawal request with challenge period, bond, and finalise after the period
-- `XgoPlasmaChallenge` — `contracts/23-XgoPlasmaChallenge.sol` — challenge an exit with proof, slashing / cancelling a fraudulent exit
+- `XgoPlasmaExit` — `contracts/22-XgoPlasmaExit.sol` — exit / withdrawal request with challenge period, bond, and finalise after the period; `setVault()` wires it to the Vault so finalising releases funds, `cancelExitByChallenge()` pays the bond to a successful challenger
+- `XgoPlasmaChallenge` — `contracts/23-XgoPlasmaChallenge.sol` — challenge an exit with proof, slashing / cancelling a fraudulent exit; a valid challenge now cancels the exit and pays the exit bond to the challenger, an invalid one clears the challenge so the exit can proceed and be challenged again
 - `XgoPlasmaChildChain` — `contracts/24-XgoPlasmaChildChain.sol` — simple child-chain state: block submission, block hash, operator, with events
-- `XgoPlasmaVault` — `contracts/25-XgoPlasmaVault.sol` — vault holding deposited funds, release only on a valid finalised exit, owner/operator controls
+- `XgoPlasmaVault` — `contracts/25-XgoPlasmaVault.sol` — vault holding deposited funds, release only on a valid finalised exit, owner/operator controls; `releaseMassExit()` pays mass-exit claims (ETH, once per round/user)

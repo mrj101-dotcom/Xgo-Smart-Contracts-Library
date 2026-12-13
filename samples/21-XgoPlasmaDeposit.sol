@@ -1,3 +1,5 @@
+// Copyright © 2026 Joel Garland / Xgo — All Rights Reserved.
+// Do not copy, redistribute or use commercially without permission.
 // SPDX-License-Identifier: MIT
 // Xgo Smart Contracts — 21. Plasma Deposit (root chain)
 // Purpose: Record deposits of ETH / ERC20 tokens into a plasma-style
