@@ -1,4 +1,4 @@
-# Garland Smart Contracts — Index
+# Xgo Smart Contracts — Index
 
 **Total: 800 contracts** (20 core + 500 library + 30 originals + 250 new avenues).
 
@@ -941,3 +941,13 @@ Each package has its own `.sol`, README and PRICE.txt.
 - `GarlandLegal08` — `contracts/legal/GarlandLegal08.sol`
 - `GarlandLegal09` — `contracts/legal/GarlandLegal09.sol`
 - `GarlandLegal10` — `contracts/legal/GarlandLegal10.sol`
+
+## Plasma — 5 new contracts (14 Dec 2026)
+
+Original Xgo plasma-style contracts, Solidity ^0.8.20, compile-checked with solc 0.8.26. Not the public plasma-contracts fork — that fork is left alone. UNAUDITED, educational only, testnet before any real funds.
+
+- `XgoPlasmaDeposit` — `contracts/21-XgoPlasmaDeposit.sol` — deposit ETH / ERC20 into a plasma-style root chain, deposit records and events
+- `XgoPlasmaExit` — `contracts/22-XgoPlasmaExit.sol` — exit / withdrawal request with challenge period, bond, and finalise after the period
+- `XgoPlasmaChallenge` — `contracts/23-XgoPlasmaChallenge.sol` — challenge an exit with proof, slashing / cancelling a fraudulent exit
+- `XgoPlasmaChildChain` — `contracts/24-XgoPlasmaChildChain.sol` — simple child-chain state: block submission, block hash, operator, with events
+- `XgoPlasmaVault` — `contracts/25-XgoPlasmaVault.sol` — vault holding deposited funds, release only on a valid finalised exit, owner/operator controls
